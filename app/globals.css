@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/* Strata palette: the page is a slice through the ground. */
+:root {
+  --loam: #2b1e17;
+  --loam-2: #3a291f;
+  --loam-3: #4a3628;
+  --chalk: #f3ebdd;
+  --dust: #b9a893;
+  --gold: #e2b33c;
+  --gem: #3fae8f;
+  --rock: #5e5650;
+  --sky: #a9d8ea;
+}
+
+[data-contrast="high"] {
+  --gold: #f5793a;
+  --gem: #4fa3f7;
+  --rock: #6b6b6b;
+}
+
+@theme inline {
+  --color-loam: var(--loam);
+  --color-loam-2: var(--loam-2);
+  --color-loam-3: var(--loam-3);
+  --color-chalk: var(--chalk);
+  --color-dust: var(--dust);
+  --color-gold: var(--gold);
+  --color-gem: var(--gem);
+  --color-rock: var(--rock);
+  --color-sky: var(--sky);
+  --font-sans: var(--font-figtree);
+  --font-display: var(--font-bungee);
+}
+
+html {
+  background: var(--loam);
+  color: var(--chalk);
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  /* faint pebble texture so the dark ground isn't flat */
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.025) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 80%, rgb(0 0 0 / 0.18) 0 3px, transparent 4px);
+  background-size: 46px 46px, 71px 71px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.65rem 1.25rem;
+  font-weight: 700;
+  transition: transform 120ms, background-color 120ms;
+}
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+.btn-primary {
+  background: var(--gold);
+  color: var(--loam);
+  box-shadow: 0 3px 0 #9c7618;
+}
+.btn-ghost {
+  background: var(--loam-3);
+  color: var(--chalk);
+}
+.btn-ghost:hover {
+  background: #5a4331;
+}
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.field {
+  width: 100%;
+  border-radius: 12px;
+  background: var(--loam);
+  border: 2px solid var(--loam-3);
+  padding: 0.6rem 0.85rem;
+  color: var(--chalk);
+}
+.field:focus {
+  border-color: var(--sky);
+  outline: none;
+}
