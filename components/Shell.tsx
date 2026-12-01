@@ -3,70 +3,106 @@
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Critter from "./Critter";
+import SkyForPage, { Icon, ICONS } from "./Sky";
 import { Toaster } from "./Toast";
 import { useStore } from "@/lib/store";
 import { useUser } from "@/lib/useUser";
 
-const NAV = [
-  { href: "/", label: "Daily Dig" },
-  { href: "/unlimited", label: "Unlimited" },
-  { href: "/party", label: "Digger Party" },
-  { href: "/archive", label: "Archive" },
-  { href: "/packs", label: "Themed Packs" },
-  { href: "/me", label: "My Drillion" },
-  { href: "/friends", label: "Friends" },
-  { href: "/settings", label: "Settings" },
-  { href: "/faq", label: "FAQ" },
+const NAV: {
+  href: string;
+  label: string;
+  icon: keyof typeof ICONS | "party";
+}[] = [
+  { href: "/", label: "Daily Dig", icon: "dig" },
+  { href: "/unlimited", label: "Unlimited", icon: "unlimited" },
+  { href: "/party", label: "Digger Party", icon: "party" },
+  { href: "/archive", label: "Archive", icon: "archive" },
+  { href: "/packs", label: "Themed Packs", icon: "packs" },
+  { href: "/me", label: "My Drillion", icon: "me" },
+  { href: "/friends", label: "Friends", icon: "friends" },
+  { href: "/settings", label: "Settings", icon: "settings" },
+  { href: "/faq", label: "FAQ", icon: "faq" },
 ];
 
 function isActive(path: string, href: string) {
   return href === "/" ? path === "/" : path.startsWith(href);
 }
 
-function Nav({ onPick }: { onPick?: () => void }) {
+function MenuTiles({ onPick }: { onPick: () => void }) {
   const path = usePathname();
+  return (
+    <nav className="grid grid-cols-2 gap-3" aria-label="Main">
+      {NAV.map((n) => {
+        const active = isActive(path, n.href);
+        return (
+          <Link key={n.href} href={n.href} onClick={onPick} aria-current={active ? "page" : undefined} className={`tile ${active ? "tile-active" : ""}`}>
+            <span className="flex h-8 items-center">{n.icon === "party" ? <Critter kind="badger" size={34} /> : <Icon name={n.icon} />}</span>
+            <span className="font-display text-xs uppercase tracking-[0.2em]">{n.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function Menu({ onClose }: { onClose: () => void }) {
   const profile = useStore((s) => s.profile);
   const user = useUser();
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <div className="flex h-full flex-col">
-      <Link href="/" onClick={onPick} className="mb-8 flex items-center gap-2 px-3">
-        <DrillBit />
-        <span className="font-display text-2xl tracking-wide text-gold">Drillion</span>
-      </Link>
-      <nav className="flex flex-col gap-1" aria-label="Main">
-        {NAV.map((n) => {
-          const active = isActive(path, n.href);
-          return (
-            <Link
-              key={n.href}
-              href={n.href}
-              onClick={onPick}
-              aria-current={active ? "page" : undefined}
-              className={`relative rounded-xl px-3 py-2.5 font-semibold transition-colors ${active ? "text-loam" : "text-dust hover:bg-loam-3 hover:text-chalk"}`}
-            >
-              {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-xl bg-gold" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-              <span className="relative">{n.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="mt-auto pt-6">
-        <Link href="/me" onClick={onPick} className="flex items-center gap-3 rounded-2xl bg-loam-3/60 p-2 pr-3 hover:bg-loam-3">
-          <Critter kind={profile.critter} size={40} />
-          <span className="min-w-0">
-            <span className="block truncate font-bold">{profile.name}</span>
-            <span className="block text-xs text-dust">{user ? user.email : "Playing on this device"}</span>
-          </span>
-        </Link>
-        {!user && (
-          <Link href="/login" onClick={onPick} className="mt-2 block px-3 text-sm font-semibold text-sky hover:underline">
-            Sign in to sync progress
+    <>
+      <motion.div className="fixed inset-0 z-40 bg-black/55" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+      <motion.aside
+        id="menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        className="menu-panel fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col overflow-y-auto p-6"
+        initial={{ x: "100%" }}
+        animate={{ x: 0 }}
+        exit={{ x: "100%" }}
+        transition={{ type: "spring", stiffness: 400, damping: 40 }}
+      >
+        <div className="mb-6 flex items-start justify-between">
+          <div>
+            <p className="font-display text-[10px] tracking-[0.3em] text-[#2ec6f2]">DRILLION</p>
+            <p className="glitch-sm font-display text-4xl uppercase">Menu</p>
+          </div>
+          <button className="icon-btn" onClick={onClose} aria-label="Close menu" autoFocus>
+            X
+          </button>
+        </div>
+        <p className="mb-4 flex items-center gap-3 font-display text-[11px] tracking-[0.3em] text-dust">
+          DIG IN <span className="flex-1 border-t-2 border-dashed border-loam-3" />
+        </p>
+        {/* pathname is request data on dynamic routes */}
+        <Suspense fallback={null}>
+          <MenuTiles onPick={onClose} />
+        </Suspense>
+        <div className="mt-auto pt-6">
+          <Link href="/me" onClick={onClose} className="flex items-center gap-3 border-[3px] border-loam-3 bg-loam p-2 pr-3 hover:border-[#6b5140]">
+            <Critter kind={profile.critter} size={40} />
+            <span className="min-w-0 text-left">
+              <span className="block truncate font-bold">{profile.name}</span>
+              <span className="block text-xs text-dust">{user ? user.email : "Playing on this device"}</span>
+            </span>
           </Link>
-        )}
-      </div>
-    </div>
+          {!user && (
+            <Link href="/login" onClick={onClose} className="mt-3 block text-sm font-semibold text-sky hover:underline">
+              Sign in to sync progress
+            </Link>
+          )}
+        </div>
+      </motion.aside>
+    </>
   );
 }
 
@@ -82,51 +118,39 @@ export function DrillBit({ size = 28 }: { size?: number }) {
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
   const settings = useStore((s) => s.settings);
+  const close = () => {
+    setOpen(false);
+    // the button is inert until the next frame, so focus it after React re-renders
+    requestAnimationFrame(() => menuBtn.current?.focus());
+  };
   return (
     <MotionConfig reducedMotion={settings.reduceMotion ? "always" : "user"}>
-      <div data-contrast={settings.highContrast ? "high" : undefined} className="min-h-screen lg:flex">
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-loam-3 bg-loam-2 p-4 lg:block">
+      <div data-contrast={settings.highContrast ? "high" : undefined} data-motion={settings.reduceMotion ? "reduce" : undefined} className="min-h-screen">
+        {/* inert: while the menu is open, keyboard and screen readers stay inside it */}
+        <div inert={open}>
+          <div className="fixed right-3 top-3 z-30 flex flex-col gap-2">
+            <button ref={menuBtn} className="icon-btn" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="menu">
+              <Icon name="menu" />
+            </button>
+            <Link href="/settings" className="icon-btn hidden sm:grid" aria-label="Settings">
+              <Icon name="settings" />
+            </Link>
+            <Link href="/me" className="icon-btn hidden sm:grid" aria-label="My Drillion">
+              <Icon name="me" />
+            </Link>
+          </div>
+
           {/* pathname is request data on dynamic routes */}
           <Suspense fallback={null}>
-            <Nav />
+            <SkyForPage />
           </Suspense>
-        </aside>
-
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-loam-3 bg-loam-2/95 px-4 py-3 backdrop-blur lg:hidden">
-          <Link href="/" className="flex items-center gap-2">
-            <DrillBit size={24} />
-            <span className="font-display text-xl text-gold">Drillion</span>
-          </Link>
-          <button className="btn btn-ghost px-4 py-2" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="drawer">
-            Menu
-          </button>
-        </header>
-
-        <AnimatePresence>
-          {open && (
-            <>
-              <motion.div className="fixed inset-0 z-40 bg-black/50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
-              <motion.aside
-                id="drawer"
-                className="fixed inset-y-0 left-0 z-50 w-72 bg-loam-2 p-4 lg:hidden"
-                initial={{ x: "-100%" }}
-                animate={{ x: 0 }}
-                exit={{ x: "-100%" }}
-                transition={{ type: "spring", stiffness: 400, damping: 40 }}
-              >
-                <button className="absolute right-3 top-3 btn btn-ghost px-3 py-1.5 text-sm" onClick={() => setOpen(false)}>
-                  Close
-                </button>
-                <Suspense fallback={null}>
-                  <Nav onPick={() => setOpen(false)} />
-                </Suspense>
-              </motion.aside>
-            </>
-          )}
-        </AnimatePresence>
-
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 lg:py-10">{children}</main>
+          <main id="dig" className="mx-auto w-full max-w-3xl scroll-mt-4 px-4 py-8 sm:px-6 lg:py-10">
+            {children}
+          </main>
+        </div>
+        <AnimatePresence>{open && <Menu onClose={close} />}</AnimatePresence>
         <Toaster />
       </div>
     </MotionConfig>

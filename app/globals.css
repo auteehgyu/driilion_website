@@ -29,8 +29,19 @@
   --color-gem: var(--gem);
   --color-rock: var(--rock);
   --color-sky: var(--sky);
-  --font-sans: var(--font-figtree);
-  --font-display: var(--font-bungee);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-pixel);
+}
+
+/* Pixel look: square corners everywhere except true circles (rounded-full). */
+@theme {
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 3px;
+  --radius-3xl: 3px;
 }
 
 html {
@@ -40,7 +51,7 @@ html {
 }
 
 body {
-  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-family: var(--font-body), ui-monospace, monospace;
   /* faint pebble texture so the dark ground isn't flat */
   background-image:
     radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.025) 0 2px, transparent 3px),
@@ -51,7 +62,7 @@ body {
 :focus-visible {
   outline: 3px solid var(--sky);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 .btn {
@@ -59,18 +70,24 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 999px;
+  border-radius: 0;
   padding: 0.65rem 1.25rem;
+  /* stepped pixel outline: notched corners like an 8-bit button */
+  box-shadow:
+    0 -3px 0 0 #150e09,
+    0 3px 0 0 #150e09,
+    -3px 0 0 0 #150e09,
+    3px 0 0 0 #150e09,
+    inset 0 -4px 0 0 rgb(0 0 0 / 0.28);
   font-weight: 700;
   transition: transform 120ms, background-color 120ms;
 }
 .btn:active {
-  transform: translateY(1px) scale(0.98);
+  transform: translateY(2px);
 }
 .btn-primary {
   background: var(--gold);
   color: var(--loam);
-  box-shadow: 0 3px 0 #9c7618;
 }
 .btn-ghost {
   background: var(--loam-3);
@@ -86,7 +103,7 @@ body {
 
 .field {
   width: 100%;
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--loam);
   border: 2px solid var(--loam-3);
   padding: 0.6rem 0.85rem;
@@ -95,4 +112,124 @@ body {
 .field:focus {
   border-color: var(--sky);
   outline: none;
+}
+
+/* ---------- Sky band ---------- */
+.sky {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 3px, rgb(255 255 255 / 0.07) 3px 4px),
+    linear-gradient(to bottom, #7cc3ec 0%, #a9dbf3 55%, #d9f0fa 100%);
+}
+.ground {
+  background: #5fb44a;
+  box-shadow: 0 -3px 0 0 #8ad65f, 0 4px 0 0 #3e7f33;
+}
+.glitch {
+  color: #fff;
+  letter-spacing: 0.04em;
+  text-shadow:
+    -4px 0 0 #ff4f79,
+    4px 0 0 #2ec6f2,
+    0 6px 0 rgb(27 34 51 / 0.15);
+}
+@media (min-width: 640px) {
+  .glitch {
+    text-shadow:
+      -6px 0 0 #ff4f79,
+      6px 0 0 #2ec6f2,
+      0 8px 0 rgb(27 34 51 / 0.15);
+  }
+}
+.cloud {
+  animation: drift 60s steps(60) infinite alternate;
+}
+.cloud-slow {
+  animation-duration: 90s;
+  animation-direction: alternate-reverse;
+}
+@keyframes drift {
+  to {
+    translate: 48px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud {
+    animation: none;
+  }
+}
+[data-motion="reduce"] .cloud {
+  animation: none;
+}
+
+.glitch-sm {
+  color: #fff;
+  letter-spacing: 0.04em;
+  text-shadow: -3px 0 0 #ff4f79, 3px 0 0 #2ec6f2;
+}
+
+/* In a layer so Tailwind utilities (hidden, sm:grid, padding...) can still override these. */
+@layer components {
+/* ---------- Home: framed buttons with a cyan glow ---------- */
+.frame {
+  background: var(--loam-2);
+  border: 3px solid #2ec6f2;
+  box-shadow: 0 0 0 3px #150e09, 0 0 22px rgb(46 198 242 / 0.25);
+}
+
+/* ---------- Icon buttons (top right) ---------- */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: #2a3346;
+  color: #c9d6e8;
+  border: 3px solid #1b2233;
+  font-family: var(--font-pixel);
+  font-size: 1.1rem;
+}
+.icon-btn:hover {
+  background: #36415a;
+  color: #fff;
+}
+
+/* ---------- Menu panel ---------- */
+.menu-panel {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 3px, rgb(255 255 255 / 0.025) 3px 4px),
+    var(--loam-2);
+  border-left: 3px solid #150e09;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 6.5rem;
+  padding: 1rem 0.5rem;
+  text-align: center;
+  background: var(--loam);
+  color: var(--dust);
+  border: 3px solid var(--loam-3);
+  box-shadow: inset 0 -4px 0 0 rgb(0 0 0 / 0.3);
+}
+.tile:hover {
+  color: var(--chalk);
+  border-color: #6b5140;
+}
+.tile-active,
+.tile-active:hover {
+  color: #ff6b8e;
+  border-color: #ff4f79;
+}
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

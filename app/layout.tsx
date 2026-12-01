@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Bungee, Figtree } from "next/font/google";
+import { Pixelify_Sans, Silkscreen } from "next/font/google";
 import Shell from "@/components/Shell";
 import "./globals.css";
 
-const bungee = Bungee({ variable: "--font-bungee", weight: "400", subsets: ["latin"] });
-const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
+const silkscreen = Silkscreen({ variable: "--font-pixel", weight: "400", subsets: ["latin"] });
+const pixelify = Pixelify_Sans({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Drillion: a daily word dig",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bungee.variable} ${figtree.variable} h-full antialiased`}>
+    <html lang="en" className={`${silkscreen.variable} ${pixelify.variable} h-full antialiased`}>
       <body className="min-h-full">
         <Shell>{children}</Shell>
       </body>
